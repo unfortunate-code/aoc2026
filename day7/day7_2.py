@@ -76,7 +76,8 @@ def subtract(e1: Equation, e2: Equation, factor: Fraction) -> Equation:
     for k, v in e2.coefficients.items():
         if k not in e1.coefficients:
             e1.coefficients[k] = -factor * v
-        e1.coefficients[k] -= factor * v
+        else:
+            e1.coefficients[k] -= factor * v
         if not e1.coefficients[k]:
             del e1.coefficients[k]
 

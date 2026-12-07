@@ -72,7 +72,9 @@ def main():
     print(x, y)
 
 
-def subtract(e1: Equation, e2: Equation, factor: Fraction) -> Equation:
+def subtract(e1: Equation, e2: Equation, factor: Fraction):
+    if factor == 0:
+        return
     for k, v in e2.coefficients.items():
         if k not in e1.coefficients:
             e1.coefficients[k] = -factor * v

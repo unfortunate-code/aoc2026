@@ -63,7 +63,7 @@ def main():
             x = float(x_equation.constant)
 
     for y_equation in y_equations:
-        if "Yy" in y_equation.coefficients:
+        if "Xy" in y_equation.coefficients:
             if len(y_equation.coefficients) != 1:
                 print("Not evaluated y!")
                 return
@@ -75,7 +75,7 @@ def main():
 def subtract(e1: Equation, e2: Equation, factor: Fraction) -> Equation:
     for k, v in e2.coefficients.items():
         if k not in e1.coefficients:
-            continue
+            e1.coefficients[k] = -factor * v
         e1.coefficients[k] -= factor * v
         if not e1.coefficients[k]:
             del e1.coefficients[k]
@@ -92,11 +92,12 @@ def solve_once(equations: list[Equation], pivot: int):
     pivot_equation.coefficients = {
         k: v / pivot_coefficient for k, v in pivot_equation.coefficients.items()
     }
+    pivot_equation.constant /= pivot_coefficient
 
     for index, equation in enumerate(equations):
         if index == pivot:
             continue
-        factor = pivot_equation.coefficients.get(pivot_var, Fraction(0))
+        factor = equation.coefficients.get(pivot_var, Fraction(0))
         subtract(equation, pivot_equation, factor)
 
 

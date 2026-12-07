@@ -23,22 +23,22 @@ def parse_line(line: str) -> tuple[Equation, Equation]:
     if "at" in line:
         A = line.split()[0]
         X, Y = line.split()[-1].split(",")
-        return Equation({f"{A}x": f(1)}, f(X)), Equation({f"{A}y": f(1)}, f(Y))
+        return Equation({A: f(1)}, f(X)), Equation({A: f(1)}, f(Y))
 
     if "from" in line:
         A = line.split()[0]
         src = line.split()[-1]
         X, Y = line.split()[2].split(",")
-        return Equation({f"{A}x": f(1), f"{src}x": f(-1)}, f(X)), Equation(
-            {f"{A}y": f(1), f"{src}y": f(-1)}, f(Y)
+        return Equation({A: f(1), src: f(-1)}, f(X)), Equation(
+            {A: f(1), src: f(-1)}, f(Y)
         )
 
     if "between" in line:
         A, _, _, F, _, S = line.split()
         F, S = sorted([F, S])
-        return Equation(
-            {f"{A}x": f(2), f"{F}x": f(-1), f"{S}x": f(-1)}, f(0)
-        ), Equation({f"{A}y": f(2), f"{F}y": f(-1), f"{S}y": f(-1)}, f(0))
+        return Equation({A: f(2), F: f(-1), S: f(-1)}, f(0)), Equation(
+            {A: f(2), F: f(-1), S: f(-1)}, f(0)
+        )
 
 
 def main():
@@ -54,16 +54,15 @@ def main():
         solve_once(x_equations, index)
         solve_once(y_equations, index)
 
-
     for x_equation in x_equations:
-        if "Xx" in x_equation.coefficients:
+        if "X" in x_equation.coefficients:
             if len(x_equation.coefficients) != 1:
                 print("Not evaluated x!")
                 return
             x = float(x_equation.constant)
 
     for y_equation in y_equations:
-        if "Xy" in y_equation.coefficients:
+        if "X" in y_equation.coefficients:
             if len(y_equation.coefficients) != 1:
                 print("Not evaluated y!")
                 return
@@ -84,7 +83,6 @@ def subtract(e1: Equation, e2: Equation, factor: Fraction):
             del e1.coefficients[k]
 
     e1.constant -= factor * e2.constant
-
 
 
 def solve_once(equations: list[Equation], pivot: int):

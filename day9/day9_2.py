@@ -246,27 +246,20 @@ def is_connected(grid):
     return count == total
 
 
-def has_loop(grid):
-    seen = set()
-    for I in range(len(grid)):
-        for J in range(len(grid)):
-            if (I, J) in seen:
+def has_loop(grid, I, J):
+    seen = {(I, J)}
+    q = deque([(I, J, None, None)])
+    while q:
+        i, j, pi, pj = q.popleft()
+        for ni, nj in get_neighbours(grid, i, j):
+            if grid[ni][nj] in (damaged, obstruction):
                 continue
-            if grid[I][J] in (damaged, obstruction):
+            if (ni, nj) == (pi, pj):
                 continue
-            seen.add((I, J))
-            q = deque([(I, J, None, None)])
-            while q:
-                i, j, pi, pj = q.popleft()
-                for ni, nj in get_neighbours(grid, i, j):
-                    if grid[ni][nj] in (damaged, obstruction):
-                        continue
-                    if (ni, nj) == (pi, pj):
-                        continue
-                    if (ni, nj) in seen:
-                        return True
-                    seen.add((ni, nj))
-                    q.append((ni, nj, i, j))
+            if (ni, nj) in seen:
+                return True
+            seen.add((ni, nj))
+            q.append((ni, nj, i, j))
 
     return False
 
@@ -280,14 +273,6 @@ def copy_grid(grid: list[list[str]]) -> list[list[str]]:
     return copied
 
 
-def below_cell_is_valid(grid: list[list[str]], i, j) -> bool:
-    return not (
-        i < len(grid) - 1
-        and grid[i + 1][j] == damaged
-        and len(get_candidates(CellStatus(grid, i + 1, j))) == 0
-    )
-
-
 def solve_grid(grid: list[list[str]], i: int, j: int):
     if i < 0 or j < 0:
         return is_connected(grid)
@@ -299,9 +284,7 @@ def solve_grid(grid: list[list[str]], i: int, j: int):
     for candidate in candidates:
         grid[i][j] = candidate
         ni, nj = next_valid_cell(grid, i, j)
-        if grid[i][j] == ttl and has_loop(grid) and not (ni == -1 and nj == -1):
-            continue
-        if not below_cell_is_valid(grid, i, j):
+        if has_loop(grid, i, j) and not (ni == -1 and nj == -1):
             continue
         if solve_grid(grid, ni, nj):
             return True

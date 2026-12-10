@@ -25,7 +25,7 @@ def main():
     print(ans)
 
 
-Positions: TypeAlias = list[tuple[int, int]]
+Positions: TypeAlias = tuple[tuple[int, int]]
 
 
 def is_goal(grid: list[str], positions: Positions) -> bool:
@@ -48,25 +48,22 @@ def candidate_moves(grid: list[str], positions: Positions) -> list[Positions]:
                 candidate.append((ni, nj))
         if candidate == positions:
             continue
-        candidates.append(candidate)
+        candidates.append(tuple(candidate))
     return candidates
 
 
 
-def cells_of_type(grid: list[str], type: str) -> list[tuple[int, int]]:
+def cells_of_type(grid: list[str], type: str) -> tuple[tuple[int, int]]:
     cells = []
     for i, row in enumerate(grid):
         for j, c in enumerate(row):
             if c == type:
                 cells.append((i, j))
 
-    return cells
+    return tuple(cells)
 
 
-DistanceFromGoalPerRobot = dict[tuple[int, int], dict[tuple[int, int], int]]
-
-
-def walk_from_goal(goal: tuple[int, int], grid: list[str], robots: list[tuple[int, int]]) -> DistanceFromGoalPerRobot:
+def walk_from_goal(goal: tuple[int, int], grid: list[str], robots: list[tuple[int, int]]) -> tuple[tuple[int, int], dict[tuple[int, int], int]]:
     q = deque([goal])
     distances = {goal: 0}
     robot = None
@@ -85,26 +82,27 @@ def walk_from_goal(goal: tuple[int, int], grid: list[str], robots: list[tuple[in
             distances[(ni, nj)] = l + 1
             q.append((ni, nj))
 
-    return {robot: distances}
+    return robot, distances
 
-
-
+DistanceFromGoalPerRobot: TypeAlias = list[dict[tuple[int, int], int]]
 
 def distance_from_goal(robots: Positions, grid: list[str]) -> DistanceFromGoalPerRobot:
     goals = cells_of_type(grid, "S")
 
-    distances_per_robot = {}
+    distances_per_robot = [None] * len(robots)
+    robot_to_index = {robot: i for i, robot in enumerate(robots)}
     for goal in goals:
-        distances_per_robot |= walk_from_goal(goal, grid, robots)
+        robot, distances = walk_from_goal(goal, grid, robots)
+        distances_per_robot[robot_to_index[robot]] = distances
 
     return distances_per_robot
 
 
 
-def total_distance(move: Positions, level: int, robots: Positions, distances_per_robot: DistanceFromGoalPerRobot) -> int:
+def total_distance(move: Positions, level: int, distances_per_robot: DistanceFromGoalPerRobot) -> int:
     res = 0
-    for i, robot in enumerate(robots):
-        res = max(distances_per_robot[robot][move[i]], res)
+    for i, m in enumerate(move):
+        res = max(distances_per_robot[i][m], res)
     return res + level
 
 
@@ -112,22 +110,22 @@ def solve_grid(grid: list[str]) -> int:
     robots = cells_of_type(grid, "@")
 
     distances_per_robot = distance_from_goal(robots, grid)
-    key = lambda move, l: total_distance(move, l, robots, distances_per_robot)
-    q = [(key(robots, 0), robots, 0)]
+    key = lambda move, l: total_distance(move, l, distances_per_robot)
+    q = [(key(robots, 0), 0, robots)]
     seen = set()
 
     while q:
-        _, positions, l = heapq.heappop(q)
+        _, l, positions = heapq.heappop(q)
         if is_goal(grid, positions):
             return l
-        if tuple(positions) in seen:
+        if positions in seen:
             continue
-        seen.add(tuple(positions))
+        seen.add(positions)
 
         for move in candidate_moves(grid, positions):
-            if tuple(move) in seen:
+            if move in seen:
                 continue
-            heapq.heappush(q, (key(move, l + 1), move, l + 1))
+            heapq.heappush(q, (key(move, l + 1), l + 1, move))
 
     raise Exception("Not found")
 

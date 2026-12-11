@@ -124,8 +124,7 @@ def add_range(res: list[RangeAndCount], range: RangeAndCount) -> list[RangeAndCo
 
     to_update = []
     while res[-1][0] > range[0]:
-        to_update.append(res)
-        res.pop()
+        to_update.append(res.pop())
 
     to_update.append(res.pop())
 
